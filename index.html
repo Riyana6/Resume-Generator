@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CV Builder</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#e9edf1;--panel:#f7f9fb;--ink:#17212e;--mute:#5b6878;--line:#cfd7e0;--acc:#2a14b4;--accbg:#e4e1fa;--warn:#9a4d12;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--panel:#18212b;--ink:#e6ebf1;--mute:#93a0b0;--line:#2c3947;--acc:#9d93f5;--accbg:#2a2650;--warn:#e0a46a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10161d;--panel:#18212b;--ink:#e6ebf1;--mute:#93a0b0;--line:#2c3947;--acc:#9d93f5;--accbg:#2a2650;--warn:#e0a46a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif}
+.app{display:grid;gap:20px;padding:20px;max-width:1300px;margin:0 auto}
+@media(min-width:1000px){.app{grid-template-columns:minmax(340px,420px) 1fr;align-items:start}.panel{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h1{font-size:21px;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 8px;font-size:14px}
+label{display:block;font-weight:500;margin:12px 0 4px;font-size:14px}
+textarea,input[type=text]{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+textarea{resize:vertical;min-height:90px}
+#cvtext{min-height:240px;font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14px}
+select{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+button{font:inherit;font-weight:500;border-radius:6px;padding:8px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.main{color:#12103a}}
+:root[data-theme="dark"] button.main{color:#12103a}
+.cols{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14px}
+.cols label{margin:0;font-weight:400;display:flex;gap:6px;align-items:center}
+input[type=color]{width:38px;height:30px;padding:2px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sw button{padding:4px 10px;font-size:13px;display:flex;gap:6px;align-items:center}
+.sw i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.note{color:var(--mute);font-size:13px;margin:8px 0 0}
+.gap{margin-top:16px;font-size:14px}
+.gap b{display:block;margin-bottom:4px}
+.tag{display:inline-block;background:var(--accbg);color:var(--acc);border-radius:4px;padding:1px 7px;margin:2px 3px 2px 0;font-size:13px}
+.tag.miss{background:transparent;border:1px dashed var(--warn);color:var(--warn)}
+.left{margin-top:14px;font-size:14px}
+.left button{display:block;width:100%;text-align:left;margin:4px 0;font-weight:400;font-size:13px}
+.left small{color:var(--mute)}
+.fx{font-size:13px;margin:6px 0;padding-left:8px;border-left:3px solid var(--acc)}
+.fx s{color:var(--mute)}
+.gap ul{margin:4px 0 0;padding-left:18px}
+.gap li{margin:3px 0}
+.stage{min-width:0}
+.sheet{--hc:#2a14b4;--tc:#111111;--th:#dff1fb;-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#fff;color:var(--tc);max-width:830px;margin:0 auto;padding:44px 48px;min-height:1000px;box-shadow:0 1px 4px rgba(0,0,0,.3);font:12.6px/1.45 "Hanken Grotesk",Arial,sans-serif}
+.sheet a{color:var(--tc)}
+.sheet .name{font-size:36px;font-weight:700;color:var(--hc);margin:0;line-height:1.1;text-transform:uppercase}
+.sheet .role{font-size:19px;font-weight:700;margin:2px 0 0}
+.sheet .contact{font-size:15px;margin:2px 0 0}
+.sheet .contact .sep{margin:0 5px}
+.sheet .ph{border:1px dashed #999;color:#777;border-radius:3px;padding:0 4px;font-size:13px}
+.sheet hr{border:0;border-top:3px solid var(--hc);margin:12px 0 14px}
+.sheet section{padding-bottom:12px;margin-bottom:14px;border-bottom:1.3px solid var(--hc)}
+.sheet section:last-child{border-bottom:0}
+.sheet h3{font-size:16px;font-weight:700;color:var(--hc);margin:0 0 8px;text-transform:uppercase}
+.sheet p{margin:0;text-align:justify}
+.sheet .sk{margin:3px 0;text-align:left;font-size:13.5px}
+.sheet table{width:100%;border-collapse:collapse;font-size:13.5px}
+.sheet th,.sheet td{border:1px solid #222;padding:4px 6px;text-align:left;vertical-align:middle}
+.sheet th{background:var(--th);width:24%;font-weight:700}
+.ent{margin-bottom:14px}
+.ent:last-child{margin-bottom:0}
+.eh{display:flex;justify-content:space-between;gap:14px;font-weight:700;font-size:14px}
+.eh .d{white-space:nowrap}
+.sub2{margin:2px 0 0}
+.sheet ul{margin:5px 0 0;padding-left:20px}
+.sheet li{margin:2px 0;text-align:justify;cursor:pointer}
+.sheet li.tech{cursor:default;font-weight:700}
+.sheet li:not(.tech):hover{text-decoration:line-through;text-decoration-color:#b33}
+.sheet mark{background:#fff0a8;color:inherit;padding:0 1px}
+.empty{color:#777;font-style:italic;text-align:center;margin-top:120px}
+@media(max-width:600px){.sheet{padding:26px 20px}.sheet .name{font-size:28px}.eh{flex-direction:column;gap:0}}
+@page{size:A4;margin:12mm}
+@media print{body{background:#fff}.panel,.ph{display:none}.app{display:block;padding:0}.sheet{box-shadow:none;max-width:none;padding:0;min-height:0}.sheet li:hover{text-decoration:none}.sheet mark{background:none}.ent,.sheet li{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="app">
+<section class="panel">
+  <h1>CV builder</h1>
+  <p class="sub">Paste your CV text below. The app keeps the strongest bullets for a job and lays everything out in a clean format.</p>
+  <div class="row">
+    <div><label for="nm">Name</label><input type="text" id="nm" value="Alex Morgan"></div>
+    <div><label for="ti">Title</label><input type="text" id="ti" value="Full Stack Developer"></div>
+    <div><label for="ph">Phone</label><input type="text" id="ph" value="+1 555 010 0199"></div>
+    <div><label for="em">Email</label><input type="text" id="em" value="alex.morgan@example.com"></div>
+    <div><label for="li">LinkedIn URL</label><input type="text" id="li" placeholder="https://linkedin.com/in/…"></div>
+    <div><label for="gh">GitHub URL</label><input type="text" id="gh" placeholder="https://github.com/…"></div>
+  </div>
+  <label for="md">Medium URL</label><input type="text" id="md" placeholder="https://medium.com/@…">
+  <label for="cvtext">CV text</label>
+  <textarea id="cvtext" spellcheck="false"></textarea>
+  <p class="note">Use section headings in capitals. Start an entry with a line ending in dates (Mar 2023 - Present). Start bullets with “-”. Write skills as “Category: a, b, c”.</p>
+  <label for="jd">Job description (optional)</label>
+  <textarea id="jd" placeholder="Paste the job ad to rank bullets and skills for this role"></textarea>
+  <div class="cols">
+    <label>Headings <input type="color" id="c1" value="#2a14b4"></label>
+    <label>Text <input type="color" id="c2" value="#111111"></label>
+  </div>
+  <div class="sw" id="sw"></div>
+  <div class="opts">
+    <span>Bullets per job or project <select id="nb"><option value="0">All</option><option>3</option><option>4</option><option>5</option></select></span>
+    <span>Projects <select id="np"><option value="0">All</option><option>2</option><option>3</option></select></span>
+    <label style="margin:0;font-weight:400"><input type="checkbox" id="hi" checked> Highlight job keywords</label>
+    <label style="margin:0;font-weight:400"><input type="checkbox" id="fx" checked> Fix grammar and spelling</label>
+  </div>
+  <div class="btns">
+    <button class="main" id="go">Update CV</button>
+    <button id="reset">Reset to sample</button>
+    <button id="messy">Try messy example</button>
+    <button id="sjd">Try sample job</button>
+    <button id="cjd">Clear job</button>
+    <button id="copy">Copy as text</button>
+  </div>
+  <p class="note">Everything runs in your browser. To save a PDF, use the page’s Export → PDF. Click a bullet in the CV to remove it.</p>
+  <div class="gap" id="fixes"></div>
+  <div class="gap" id="changes"></div>
+  <div class="gap" id="gap"></div>
+  <div class="left" id="left"></div>
+</section>
+<section class="stage"><div class="sheet" id="sheet"></div></section>
+</div>
+<script>
+const SAMPLE=`PERSONAL STATEMENT
+Full Stack Developer with 4+ years of experience building web applications for e-commerce and logistics companies. Strong in React, Node.js and Java, with a focus on performance, clean code and testing. Enjoys mentoring teammates and turning customer feedback into reliable features.
+
+TECHNICAL AND SOFT SKILLS
+Languages: JavaScript, TypeScript, Java, Python
+Frontend & Web: React, Redux, HTML5, CSS3, Sass, Tailwind
+Backend & Frameworks: Node.js, Express, Spring Boot
+Databases: PostgreSQL, MongoDB, Redis
+Testing & Tools: Git, Docker, Jira, Postman, Jest, Cypress, GitHub Actions
+Soft Skills: Time Management, Team Leadership, Clear Communication, Problem Solving
+
+EMPLOYMENT HISTORY
+Senior Software Developer, Brightwave Commerce Ltd Jan 2024 - Present
+- Led the redesign of the checkout flow in React and TypeScript, raising conversion by 12% and cutting page load time by 35%.
+- Built a Node.js order-tracking API serving 50,000+ requests per day with 99.9% uptime.
+- Introduced Docker and GitHub Actions pipelines, reducing release time from 2 hours to 15 minutes.
+- Mentored 3 junior developers and reviewed about 15 pull requests per week.
+- Worked with product managers to turn customer feedback into 6 new features in one quarter.
+Software Developer, Northport Logistics Feb 2022 - Dec 2023
+- Developed 25+ reusable React components used across 4 internal dashboards.
+- Implemented REST APIs in Spring Boot and PostgreSQL for shipment scheduling.
+- Wrote unit and end-to-end tests with Jest and Cypress, raising coverage from 50% to 85%.
+- Optimized slow database queries, reducing report generation time by 60%.
+- Took part in agile ceremonies and code reviews across 2-week sprints.
+Software Developer Intern, Lakeside Software Jun 2021 - Jan 2022
+- Built an internal ticket-tracking tool using React, Node.js and MongoDB.
+- Fixed 20+ frontend and backend bugs, improving stability for 200 daily users.
+- Documented setup steps and API endpoints for the team wiki.
+
+EDUCATION
+BSc (Hons) in Computer Science Sep 2017 - Jun 2021
+Faculty of Computing, Example University
+- GPA: 3.6
+
+PROJECTS
+Expense Tracker | Personal Project Mar 2025 - Aug 2025
+- Full-stack app for tracking spending with charts, budgets and monthly reports.
+- Added JWT authentication and used React Query for server data management.
+- Technologies: React, Node.js, Express, PostgreSQL, JWT, Tailwind
+Component Library | Brightwave Commerce Ltd Sep 2024 - Present
+- Shared UI library with buttons, forms and data tables used by 3 product teams.
+- Documented every component in Storybook and added accessibility tests.
+- Technologies: React, TypeScript, Storybook, Jest
+Fleet Monitor | University Project Sep 2020 - Jun 2021
+- Web and mobile app for monitoring vehicle locations and maintenance schedules.
+- Technologies: React, Spring Boot, MongoDB, React Native`;
+
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const STOP=new Set("a an the and or of to in on for with at by from as is are was were be been i my me we our you your it its this that these those have has had using used into over than then also very more most can could would will who all any not but about".split(" "));
+const GEN=new Set("experience knowledge plus will work working team ability strong years skills good join role looking required preferred etc using use".split(" "));
+const norm=w=>w.length>4&&/js$/.test(w)?w.replace(/\.?js$/,""):w==="springboot"?"spring":w;
+const tok=s=>(s.toLowerCase().match(/[a-z0-9+#.]{2,}/g)||[]).map(w=>norm(w.replace(/\.+$/,""))).filter(w=>w.length>1&&!STOP.has(w));
+const VERBS=/^(built|developed|developing|led|managed|designed|created|launched|improved|reduced|implemented|delivered|automated|migrated|optimi[sz]ed|profiled|mentored|deployed|analy[sz]ed)\b/i;
+const SECMAP={"personal statement":"statement","summary":"statement","profile":"statement","technical and soft skills":"skills","skills":"skills","technical skills":"skills","employment history":"employment","experience":"employment","work experience":"employment","projects":"projects","education":"education","certifications":"certs"};
+const TITLES={statement:"Personal Statement",skills:"Technical and Soft Skills",employment:"Employment History",projects:"Projects",education:"Education",certs:"Certifications"};
+const DATE=/((?:[A-Za-z]{3,9}\.? )?\d{4}\s*[-–—]\s*(?:(?:[A-Za-z]{3,9}\.? )?\d{4}|Present))\s*$/i;
+let secs=[],jdTok=new Set();
+
+function parse(text){
+  const out=[];let cur=null,ent=null;
+  for(const raw of text.split("\n")){
+    const l=raw.trim();if(!l)continue;
+    const key=SECMAP[l.toLowerCase().replace(/:$/,"")];
+    if(key){cur={k:key,text:"",rows:[],ents:[]};out.push(cur);ent=null;continue}
+    if(!cur)continue;
+    if(cur.k==="statement"){cur.text+=(cur.text?" ":"")+l;continue}
+    if(cur.k==="skills"){const m=l.match(/^([^:]+):-?\s*(.+)$/);if(m)cur.rows.push({cat:m[1].trim(),list:m[2].split(",").map(s=>s.trim()).filter(Boolean)});continue}
+    const b=l.match(/^[-•*]\s+(.*)/);
+    const tech=s=>/^technologies:/i.test(s)?s.replace(/^technologies:\s*/i,""):null;
+    if(b){
+      if(!ent){ent={title:"",date:"",sub:[],bullets:[],tech:""};cur.ents.push(ent)}
+      const t=tech(b[1]);if(t!==null)ent.tech=t;else ent.bullets.push({t:b[1]});continue;
+    }
+    const d=l.match(DATE);
+    if(d){ent={title:l.slice(0,d.index).replace(/[|,\s]+$/,""),date:d[1].trim(),sub:[],bullets:[],tech:""};cur.ents.push(ent);continue}
+    if(ent)ent.sub.push(l);else{ent={title:l,date:"",sub:[],bullets:[],tech:""};cur.ents.push(ent)}
+  }
+  return out;
+}
+function scoreAll(texts){
+  const q=tok($("jd").value);
+  if(!q.length)return texts.map(()=>0);
+  const docs=texts.map(tok),all=[q,...docs],N=all.length,df={};
+  all.forEach(d=>new Set(d).forEach(w=>df[w]=(df[w]||0)+1));
+  const idf=w=>Math.log((N+1)/((df[w]||0)+1))+1;
+  const vec=d=>{const v={};d.forEach(w=>v[w]=(v[w]||0)+idf(w));return v};
+  const nrm=v=>Math.sqrt(Object.values(v).reduce((a,b)=>a+b*b,0))||1;
+  const qv=vec(q),qn=nrm(qv);
+  return docs.map(d=>{const v=vec(d);let dot=0;for(const w in v)if(qv[w])dot+=v[w]*qv[w];return dot/(nrm(v)*qn)});
+}
+function rank(){
+  jdTok=new Set(tok($("jd").value));
+  const nb=+$("nb").value,np=+$("np").value;
+  const lim=secs.filter(s=>s.k==="employment"||s.k==="projects");
+  const bl=[];lim.forEach(s=>s.ents.forEach(e=>e.bullets.forEach(b=>bl.push(b))));
+  const sc=scoreAll(bl.map(b=>b.t));
+  bl.forEach((b,i)=>b.score=sc[i]+(/\d/.test(b.t)?.05:0)+(VERBS.test(b.t)?.03:0));
+  lim.forEach(s=>{
+    s.ents.forEach(e=>{
+      e.top=e.bullets.length?Math.max(...e.bullets.map(b=>b.score)):0;
+      const keep=nb?new Set([...e.bullets].sort((a,b)=>b.score-a.score).slice(0,nb)):null;
+      e.bullets.forEach(b=>b.auto=keep?keep.has(b):true);
+    });
+    const keepE=(s.k==="projects"&&np)?new Set([...s.ents].sort((a,b)=>b.top-a.top).slice(0,np)):null;
+    s.ents.forEach(e=>e.auto=keepE?keepE.has(e):true);
+  });
+  secs.forEach(s=>s.ents.forEach(e=>{if(e.auto===undefined)e.auto=true}));
+}
+const on=b=>b.force??b.auto;
+function link(s){return esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}
+function hl(s){
+  if(/https?:\/\//.test(s))return link(s);
+  const e=esc(s);if(!$("hi").checked)return e;
+  return e.replace(/[A-Za-z0-9+#.]{3,}/g,w=>jdTok.has(norm(w.toLowerCase().replace(/\.+$/,"")))?`<mark>${w}</mark>`:w);
+}
+const url=v=>{v=v.trim();return v?(/^https?:\/\//.test(v)?v:"https://"+v):""};
+function header(){
+  const parts=[];
+  const ph=$("ph").value.trim(),em=$("em").value.trim();
+  if(ph)parts.push(`<a href="tel:${esc(ph.replace(/\s/g,""))}">${esc(ph)}</a>`);
+  if(em)parts.push(`<a href="mailto:${esc(em)}">${esc(em)}</a>`);
+  [["li","LinkedIn"],["gh","GitHub"],["md","Medium"]].forEach(([id,l])=>{
+    const u=url($(id).value);
+    if(u)parts.push(`<a href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`);
+  });
+  return `<h2 class="name">${esc($("nm").value||"Your Name")}</h2><p class="role">${esc($("ti").value)}</p><p class="contact" style="text-align:left">${parts.join('<span class="sep">|</span>')}</p><hr>`;
+}
+function render(){
+  const sheet=$("sheet");
+  if(!secs.length){sheet.innerHTML='<p class="empty">Paste your CV text, then press Update CV.</p>';return}
+  let h=header();const all=[];
+  secs.forEach(s=>{
+    let body="";
+    if(s.k==="statement")body=`<p>${esc(s.text)}</p>`;
+    else if(s.k==="skills"){
+      const m=x=>tok(x).some(w=>w.length>2&&jdTok.has(w))?0:1;
+      body=s.rows.map(r=>`<p class="sk"><b>${esc(r.cat)}:-</b> ${[...r.list].sort((a,b)=>m(a)-m(b)).map(x=>hl(x)).join(", ")}</p>`).join("");
+    }else{
+      body=s.ents.filter(e=>e.auto).map(e=>{
+        const shown=e.bullets.filter(on);
+        e.bullets.forEach(b=>all.push(b));
+        const li=shown.map(b=>`<li data-i="${all.indexOf(b)}" title="Click to remove">${hl(b.t)}</li>`).join("")+(e.tech?`<li class="tech">Technologies: ${esc(e.tech)}</li>`:"");
+        return `<div class="ent"><div class="eh"><span>${esc(e.title)}</span><span class="d">${esc(e.date)}</span></div>${e.sub.map(x=>`<p class="sub2">${esc(x)}</p>`).join("")}${li?`<ul>${li}</ul>`:""}</div>`;
+      }).join("");
+    }
+    h+=`<section><h3>${TITLES[s.k]}</h3>${body}</section>`;
+  });
+  sheet.innerHTML=h;
+  sheet.querySelectorAll("li[data-i]").forEach(li=>li.onclick=()=>{all[+li.dataset.i].force=false;render()});
+  const out=all.filter(b=>!on(b));
+  $("left").innerHTML=out.length?`<b>Left out</b> <small>(click to add back)</small>`+out.map(b=>`<button data-i="${all.indexOf(b)}">${esc(b.t.slice(0,110))}${b.t.length>110?"…":""}</button>`).join(""):"";
+  $("left").querySelectorAll("button").forEach(b=>b.onclick=()=>{all[+b.dataset.i].force=true;render()});
+  gap();changes();
+}
+function gap(){
+  if(!jdTok.size){$("gap").innerHTML="";return}
+  const cv=new Set(tok($("sheet").innerText||$("sheet").textContent));
+  const w=[...jdTok].filter(x=>x.length>3&&!GEN.has(x));
+  const hit=w.filter(x=>cv.has(x)).slice(0,14),miss=w.filter(x=>!cv.has(x)).slice(0,14);
+  $("gap").innerHTML=`<b>Job keywords in your CV</b>${hit.map(x=>`<span class="tag">${esc(x)}</span>`).join("")||"None yet"}<b style="margin-top:10px">Not in your CV</b>${miss.map(x=>`<span class="tag miss">${esc(x)}</span>`).join("")||"None"}<p class="note">Add a keyword only if it’s true for you.</p>`;
+}
+
+const MESSY=`PERSONAL STATEMENT
+i am a software engineer with 3 year experiance in web developement . i love to learn new tecnologies and work in a team
+
+TECHNICAL AND SOFT SKILLS
+Languages: JavaScript, Java
+Backend & Frameworks: NodeJS, Spring Boot
+
+EMPLOYMENT HISTORY
+Software Engineer, Acme Pvt Ltd Jan 2022 - Present
+- i develop web apps using reactjs and nodejs wich serve 10000 users
+- manage a team of 3 develper and review there code
+- fix bugs and improve performace of the the application
+- worked on a API for payments ,reduced response time by 40%
+Intern, Bolt Systems Jun 2021 - Dec 2021
+- i build a ticket system using javascript and mongodb
+- help to test a new feature and write unit test
+
+EDUCATION
+BSc in Information Technology Sep 2017 - Jun 2021
+- GPA: 3.4`;
+const TYPO={teh:"the",recieve:"receive",recieved:"received",seperate:"separate",definately:"definitely",experiance:"experience",experiances:"experiences",experence:"experience",managment:"management",developement:"development",enviroment:"environment",sucessfully:"successfully",succesfully:"successfully",responsable:"responsible",acheived:"achieved",acheive:"achieve",intrest:"interest",adress:"address",writting:"writing",knowlege:"knowledge",oppurtunity:"opportunity",comunication:"communication",bussiness:"business",custumer:"customer",wich:"which",becuase:"because",thier:"their",alot:"a lot",tecnologies:"technologies",tecnology:"technology",technolgy:"technology",develper:"developer",develpers:"developers",developper:"developer",performace:"performance",perfomance:"performance",aplication:"application",applicaton:"application",applicaiton:"application",databse:"database",languege:"language",programing:"programming",maintainance:"maintenance",implimented:"implemented",implmented:"implemented",devloped:"developed",collabrated:"collaborated",colaborated:"collaborated",leaded:"led",builded:"built",maked:"made",dont:"don't",cant:"can't",ect:"etc.",benifit:"benefit",improvment:"improvement",requirments:"requirements",responsibilites:"responsibilities"};
+const TYPOS=Object.entries(TYPO).map(([k,v])=>[new RegExp("\\b"+k+"\\b","gi"),v]);
+const TECH=[["javascript","JavaScript"],["typescript","TypeScript"],["github","GitHub"],["gitlab","GitLab"],["bitbucket","Bitbucket"],["mongodb","MongoDB"],["mysql","MySQL"],["postgresql","PostgreSQL"],["html","HTML"],["css","CSS"],["apis","APIs"],["api","API"],["sql","SQL"],["aws","AWS"],["json","JSON"],["jwt","JWT"],["docker","Docker"],["kubernetes","Kubernetes"],["linkedin","LinkedIn"],["jira","Jira"],["python","Python"],["java","Java"],["redis","Redis"],["nodejs|node\\.js","Node.js"],["reactjs","ReactJS"]].map(([k,v])=>[new RegExp("\\b("+k+")\\b","gi"),v]);
+const PAIRS=[["build","built"],["develop","developed"],["manage","managed"],["lead","led"],["create","created"],["design","designed"],["implement","implemented"],["write","wrote"],["make","made"],["work","worked"],["help","helped"],["test","tested"],["fix","fixed"],["improve","improved"],["reduce","reduced"],["increase","increased"],["deliver","delivered"],["deploy","deployed"],["maintain","maintained"],["support","supported"],["analyze","analyzed"],["optimize","optimized"],["mentor","mentored"],["collaborate","collaborated"],["migrate","migrated"],["automate","automated"],["integrate","integrated"],["coordinate","coordinated"],["contribute","contributed"],["review","reviewed"],["handle","handled"],["take","took"],["run","ran"]];
+const PAST={};PAIRS.forEach(([b,p])=>{PAST[b]=p;PAST[b+"s"]=p;PAST[(b.endsWith("e")?b.slice(0,-1):b)+"ing"]=p});
+function fix(t,o){
+  if(/https?:\/\//.test(t))return t;
+  t=t.replace(/\s+/g," ").trim();
+  if(o.bullet){
+    t=t.replace(/^i\s+(?:have\s+|had\s+|am\s+|was\s+)?/i,"");
+    if(o.past){const m=t.match(/^[A-Za-z]+/);if(m&&PAST[m[0].toLowerCase()])t=PAST[m[0].toLowerCase()]+t.slice(m[0].length)}
+  }
+  t=t.replace(/\s+([,.;:!?])/g,"$1").replace(/([,;])(?=[A-Za-z])/g,"$1 ").replace(/([a-z])\.(?=[A-Z][a-z])/g,"$1. ");
+  t=t.replace(/\b([A-Za-z]+)\s+\1\b/gi,"$1");
+  TYPOS.forEach(([r,v])=>t=t.replace(r,m=>m[0]===m[0].toUpperCase()?v[0].toUpperCase()+v.slice(1):v));
+  t=t.replace(/\b(\d+\+?)\s+year\b/gi,"$1 years").replace(/\byears\s+(?:of\s+)?experience\b/gi,"years of experience").replace(/\bthere\s+(code|work|team|manager|project|projects)\b/gi,"their $1");
+  t=t.replace(/\bi(?=\s|'|,|$)/g,"I");
+  TECH.forEach(([r,v])=>t=t.replace(r,v));
+  t=t.replace(/\b(a|an)\s+([A-Za-z]\w*)/gi,(m,art,w)=>{
+    const lw=w.toLowerCase(),acr=/^[A-Z]{2,}$/.test(w);
+    const vowel=acr?/^[AEFHILMNORSX]/.test(w):(/^[aeiou]/.test(lw)&&!/^(uni|use|usa|eu|one|ui|ux|usb)/.test(lw))||/^(hour|honest|honor|honour|heir)/.test(lw);
+    const want=vowel?"an":"a";
+    return (art[0]===art[0].toUpperCase()?want[0].toUpperCase()+want.slice(1):want)+" "+w;
+  });
+  t=t.replace(/\.{2,}/g,".").replace(/(^|[.!?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+  if(!o.noEnd&&t&&!/[.!?]$/.test(t))t+=".";
+  return t;
+}
+function fixAll(){
+  const log=[],add=(a,b)=>{if(a!==b)log.push([a,b])};
+  if($("fx").checked)secs.forEach(s=>{
+    if(s.k==="statement"){const o=s.text;s.text=fix(o,{});add(o,s.text)}
+    else if(s.k!=="skills")s.ents.forEach(e=>{
+      const past=!!e.date&&!/present/i.test(e.date)&&(s.k==="employment"||s.k==="projects");
+      e.sub=e.sub.map(x=>{const n=fix(x,{noEnd:true});add(x,n);return n});
+      e.bullets.forEach(b=>{const o=b.t;b.t=fix(o,{bullet:true,past});add(o,b.t)});
+    });
+  });
+  const cut=x=>esc(x.length>120?x.slice(0,120)+"…":x);
+  $("fixes").innerHTML=log.length?`<details><summary><b>${log.length} line${log.length>1?"s":""} corrected</b> <small>(show changes)</small></summary>${log.slice(0,10).map(([a,b])=>`<div class="fx"><s>${cut(a)}</s><br>${cut(b)}</div>`).join("")}${log.length>10?'<p class="note">Showing the first 10.</p>':""}</details>`:"";
+}
+function update(){secs=parse($("cvtext").value);fixAll();rank();render()}
+$("go").onclick=update;
+["nb","np"].forEach(id=>$(id).onchange=()=>{secs.forEach(s=>s.ents.forEach(e=>e.bullets.forEach(b=>b.force=undefined)));rank();render()});
+["hi"].forEach(id=>$(id).onchange=render);
+$("fx").onchange=update;
+$("messy").onclick=()=>{$("cvtext").value=MESSY;update()};
+const SAMPLEJD=`Full Stack Developer, Commerce Team. You will build React and TypeScript interfaces, design Node.js APIs and improve performance and page load times. Experience with Docker, CI/CD pipelines and automated testing with Jest or Cypress is required. You will mentor junior developers and work with product managers to ship customer-facing features. PostgreSQL and AWS knowledge is a plus.`;
+function changes(){
+  const el=$("changes");
+  if(!jdTok.size){el.innerHTML="";return}
+  const m=x=>tok(x).some(w=>w.length>2&&jdTok.has(w))?0:1;
+  const li=[];
+  const up=new Set();
+  secs.filter(s=>s.k==="skills").forEach(s=>s.rows.forEach(r=>{const n=[...r.list].sort((a,b)=>m(a)-m(b));r.list.forEach((x,i)=>{if(n.indexOf(x)<i)up.add(x)})}));
+  if(up.size)li.push(`<b>Skills moved up:</b> ${[...up].map(x=>`<span class="tag">${esc(x)}</span>`).join("")}`);
+  const short=t=>esc(t.split(/[|,]/)[0].trim());
+  secs.filter(s=>s.k==="projects").forEach(s=>{
+    const a=s.ents.filter(e=>e.auto).map(e=>short(e.title)),h=s.ents.filter(e=>!e.auto).map(e=>short(e.title));
+    li.push(`<b>Projects shown:</b> ${a.join(", ")||"none"}${h.length?`<br><b>Projects hidden:</b> ${h.join(", ")}`:""}`);
+  });
+  const kept=[];let top=null;
+  secs.filter(s=>s.k==="employment"||s.k==="projects").forEach(s=>s.ents.forEach(e=>{
+    e.bullets.forEach(b=>{if(!top||b.score>top.score)top=b});
+    if(e.auto&&e.bullets.length>1){const k=e.bullets.filter(on).length;if(k<e.bullets.length)kept.push(`${short(e.title)}: ${k} of ${e.bullets.length}`)}
+  }));
+  if(kept.length)li.push(`<b>Bullets kept:</b> ${kept.join("; ")}`);
+  if(top)li.push(`<b>Best match for this job:</b> ${esc(top.t.length>110?top.t.slice(0,110)+"…":top.t)}`);
+  el.innerHTML=`<b>How this job changed your CV</b><ul>${li.map(x=>`<li>${x}</li>`).join("")}</ul><p class="note">Matching words are highlighted in the CV.</p>`;
+}
+$("sjd").onclick=()=>{$("jd").value=SAMPLEJD;$("nb").value="3";$("np").value="2";update();$("sheet").scrollIntoView({behavior:"smooth",block:"start"})};
+$("cjd").onclick=()=>{$("jd").value="";$("nb").value="0";$("np").value="0";update()};
+
+const PRE=[["Indigo","#2a14b4","#dff1fb"],["Forest","#1b6b4a","#dff3e8"],["Maroon","#8a1c2b","#f6e1e4"],["Teal","#0e7490","#d9f0f5"],["Charcoal","#222222","#e8e8e8"]];
+function colors(){const st=$("sheet").style;st.setProperty("--hc",$("c1").value);st.setProperty("--tc",$("c2").value)}
+["c1","c2"].forEach(id=>$(id).oninput=colors);
+$("sw").innerHTML=PRE.map(([n,h,t],i)=>`<button data-i="${i}"><i style="background:${h}"></i>${n}</button>`).join("");
+$("sw").querySelectorAll("button").forEach(b=>b.onclick=()=>{const [,h,t]=PRE[+b.dataset.i];$("c1").value=h;$("c2").value="#111111";colors()});
+["nm","ti","ph","em","li","gh","md"].forEach(id=>$(id).oninput=()=>secs.length&&render());
+$("reset").onclick=()=>{$("cvtext").value=SAMPLE;update()};
+$("copy").onclick=async()=>{
+  const t=$("sheet").innerText,b=$("copy");
+  try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(e){
+    const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();
+    try{document.execCommand("copy");b.textContent="Copied"}catch(_){b.textContent="Copy failed"}a.remove()}
+  setTimeout(()=>b.textContent="Copy as text",1500);
+};
+$("cvtext").value=SAMPLE;update();
+</script>
+</body>
+</html>
